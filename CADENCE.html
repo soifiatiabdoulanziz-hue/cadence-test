@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CADENCE" />
+  <title>CADENCE — Ton rythme. Ta progression. Ta réussite.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =====================================================================
+       VARIABLES CSS DYNAMIQUES (4 IDENTITÉS VISUELLES x CLAIR / SOMBRE)
+       ===================================================================== */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #6366f1;
+      --accent-soft: #eef2ff;
+      --accent-text: #4338ca;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .surface-2 {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .btn-secondary:hover { filter: brightness(0.97); }
+
+    .input-field {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input-field:focus { border-color: var(--accent); }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.72rem 0.9rem;
+      border-radius: 0.8rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      text-align: left;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+
+    /* Flip card animation for Flashcards */
+    .flip-perspective { perspective: 1000px; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      border-radius: 1.5rem;
+    }
+    .flip-back { transform: rotateY(180deg); background: var(--accent-soft); border: 1.5px solid var(--accent); }
+
+    /* Smooth fade */
+    .fade-in { animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       ROOT APP CONTAINER
+       ===================================================================== -->
+  <div id="root"></div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden px-4 py-3 rounded-xl shadow-lg text-sm font-medium no-print"
+       style="background: var(--surface); border: 1px solid var(--accent); color: var(--text);"></div>
+
+  <!-- Confirm Modal (jamais de confirm() natif) -->
+  <div id="modal-overlay" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/45 p-4 no-print">
+    <div class="card max-w-sm w-full p-6 space-y-4">
+      <h3 id="modal-title" class="text-lg font-bold">Confirmation</h3>
+      <p id="modal-desc" class="text-sm" style="color: var(--muted);"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modal-cancel" class="btn-secondary px-4 py-2 text-sm">Annuler</button>
+        <button id="modal-confirm" class="btn-primary px-4 py-2 text-sm">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. CONFIGURATION DES 4 IDENTITÉS VISUELLES
+       ===================================================================== */
+    const THEMES = {
+      minimal: {
+        name: 'Minimaliste & Élégant',
+        desc: 'Ardoise, blanc pur, indigo doux',
+        swatch: '#6366f1',
+        light: { bg: '#f8fafc', surface: '#ffffff', surface2: '#f1f5f9', border: '#e2e8f0', text: '#0f172a', muted: '#64748b', accent: '#6366f1', accentSoft: '#eef2ff', accentText: '#4338ca' },
+        dark:  { bg: '#0b1120', surface: '#111827', surface2: '#1e293b', border: '#334155', text: '#f1f5f9', muted: '#94a3b8', accent: '#818cf8', accentSoft: '#1e1b4b', accentText: '#c7d2fe' }
+      },
+      tech: {
+        name: 'Moderne & Tech',
+        desc: 'Gris froid, cyan & bleu électrique',
+        swatch: '#0284c7',
+        light: { bg: '#f0f7fa', surface: '#ffffff', surface2: '#e6f4f8', border: '#cbdce6', text: '#0a1929', muted: '#4f6b7d', accent: '#0284c7', accentSoft: '#e0f2fe', accentText: '#0369a1' },
+        dark:  { bg: '#050d18', surface: '#0c1a2e', surface2: '#132944', border: '#1e3a5f', text: '#e6f4ff', muted: '#7fa1c3', accent: '#22d3ee', accentSoft: '#083344', accentText: '#67e8f9' }
+      },
+      academic: {
+        name: 'Doux & Académique',
+        desc: 'Crème parchemin, vert sauge',
+        swatch: '#5f7a61',
+        light: { bg: '#f7f3eb', surface: '#fffdf9', surface2: '#efe8da', border: '#dfd5c3', text: '#2c251d', muted: '#736556', accent: '#5f7a61', accentSoft: '#e8efe8', accentText: '#3d523f' },
+        dark:  { bg: '#1c1915', surface: '#26211c', surface2: '#332c24', border: '#463c32', text: '#f5efe6', muted: '#b0a292', accent: '#8fa991', accentSoft: '#253126', accentText: '#c3d6c4' }
+      },
+      premium: {
+        name: 'Premium',
+        desc: 'Ivoire / charbon & accents or',
+        swatch: '#b4861e',
+        light: { bg: '#faf8f5', surface: '#ffffff', surface2: '#f3efe6', border: '#e3dac9', text: '#1c1917', muted: '#78716c', accent: '#b4861e', accentSoft: '#fbf4df', accentText: '#85600f' },
+        dark:  { bg: '#111110', surface: '#1b1a18', surface2: '#262420', border: '#3a352c', text: '#faf6ee', muted: '#a89f91', accent: '#d4af37', accentSoft: '#2c2410', accentText: '#f3d979' }
+      }
+    };
+
+    const PROGRAMS = [
+      'Médecine et Santé', 'Droit', 'Économie et Gestion', 'Sciences',
+      'Lettres et Langues', 'Informatique', 'BTS / BUT', 'Classes préparatoires', 'Autre'
+    ];
+
+    const PERSONALITIES = ['Encourageant', 'Patient', 'Exigeant', 'Analytique', 'Direct', 'Pédagogue', 'Motivant'];
+
+    const STORAGE_KEY = 'cadence_private_space_v1';
+
+    /* =====================================================================
+       2. ÉTAT VIERGE PAR DÉFAUT (AUCUNE DONNÉE PERSONNELLE PRÉ-CHARGÉE)
+       ===================================================================== */
+    function createEmptyState() {
+      return {
+        onboarded: false,
+        theme: 'minimal',
+        darkMode: false,
+        profile: {
+          firstName: '',
+          program: 'Médecine et Santé',
+          level: '1ère année',
+          school: '',
+          dailyGoalMinutes: 120,
+          pedagogyStyle: 'Pédagogue'
+        },
+        dailyStudyMinutes: 0,
+        weeklyMinutes: [
+          { day: 'Lun', min: 0 }, { day: 'Mar', min: 0 }, { day: 'Mer', min: 0 },
+          { day: 'Jeu', min: 0 }, { day: 'Ven', min: 0 }, { day: 'Sam', min: 0 }, { day: 'Dim', min: 0 }
+        ],
+        courses: [],
+        documents: [],
+        sheets: [],
+        flashcards: [],
+        quizBank: [],
+        quizHistory: [],
+        tasks: [],
+        chatHistory: []
+      };
+    }
+
+    function createDemoSample() {
+      const today = getToday();
+      const cid1 = 'c-' + Date.now();
+      const ch1 = 'ch-' + (Date.now() + 1);
+      return {
+        courses: [
+          {
+            id: cid1, year: '2026-2027', name: 'Exemple : Méthodologie & Mémoire', color: '#6366f1',
+            chapters: [
+              { id: ch1, title: 'La répétition espacée', studied: true, notes: 'Revoir une notion à J+1, J+3, J+7 permet d’ancrer la mémoire à long terme.' }
+            ]
+          }
+        ],
+        documents: [
+          {
+            id: 'd-' + Date.now(), name: 'Guide_Methode_Cadence.txt', type: 'Note', courseId: cid1, chapterId: ch1,
+            addedAt: today, content: 'Bienvenue dans CADENCE ! Tu peux ici importer tes résumés, associer des notes à tes matières et retrouver tes ressources facilement.'
+          }
+        ],
+        sheets: [
+          {
+            id: 's-' + Date.now(), courseId: cid1, title: 'Fiche exemple : Répétition espacée', type: 'Complète',
+            definition: 'Stratégie d’apprentissage qui espace progressivement les révisions d’une même notion.',
+            content: 'Plus une notion est bien maîtrisée, plus l’intervalle avant la prochaine révision augmente. Cela évite le bachotage et optimise le temps de travail.',
+            mnemonic: '« 1-3-7-21 » : les paliers classiques d’ancrage mémoriel.',
+            express: 'Réviser moins souvent mais au bon moment.'
+          }
+        ],
+        flashcards: [
+          {
+            id: 'fc-' + Date.now(), courseId: cid1,
+            front: 'Quel est le principe de la répétition espacée ?',
+            back: 'Espacer progressivement les révisions en fonction de son niveau de maîtrise.',
+            interval: 0, ease: 2.5, reps: 0, dueDate: today, difficulty: 'normal'
+          }
+        ],
+        quizBank: [
+          {
+            id: 'q-' + Date.now(), courseId: cid1, type: 'QCU',
+            question: 'Quel algorithme moderne inspire le système de flashcards de CADENCE ?',
+            options: ['FSRS', 'Tri à bulles', 'Dijkstra', 'JPEG'],
+            correct: [0],
+            explanation: 'FSRS (Free Spaced Repetition Scheduler) adapte l’intervalle de révision à ta courbe d’oubli.'
+          }
+        ],
+        tasks: [
+          { id: 't-' + Date.now(), title: 'Ajouter ma première vraie matière dans « Mes cours »', day: 'Aujourd’hui', done: false, type: 'objectif' }
+        ]
+      };
+    }
+
+    function getToday() { return new Date().toISOString().split('T')[0]; }
+    function getFutureDate(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    /* =====================================================================
+       3. ÉTAT GLOBAL & PERSISTANCE LOCALSTORAGE
+       ===================================================================== */
+    let state = loadState();
+    let ui = {
+      tab: 'dashboard',
+      sidebarOpen: false,
+      onboardingStep: { firstName: '', program: 'Médecine et Santé', level: '1ère année', theme: 'minimal', darkMode: false },
+      selectedCourseId: null,
+      selectedSheetId: null,
+      fcFlipped: false,
+      fcCourseFilter: 'all',
+      quizPhase: 'config', // config | running | result
+      quizCourse: 'all',
+      quizMedScale: true,
+      quizQuestions: [],
+      quizIdx: 0,
+      quizAnswers: {},
+      quizSec: 0,
+      quizTimerId: null,
+      pomSec: 25 * 60,
+      pomMode: 'work',
+      pomRunning: false,
+      pomTimerId: null,
+      tutorPersonality: 'Pédagogue',
+      voiceStatus: 'Appuie sur le bouton pour démarrer une interrogation orale.'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyState();
+        return { ...createEmptyState(), ...JSON.parse(raw) };
+      } catch {
+        return createEmptyState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage error:', e);
+      }
+    }
+
+    function applyTheme(themeId, darkMode) {
+      const th = THEMES[themeId] || THEMES.minimal;
+      const p = darkMode ? th.dark : th.light;
+      const root = document.documentElement;
+      root.style.setProperty('--bg', p.bg);
+      root.style.setProperty('--surface', p.surface);
+      root.style.setProperty('--surface-2', p.surface2);
+      root.style.setProperty('--border', p.border);
+      root.style.setProperty('--text', p.text);
+      root.style.setProperty('--muted', p.muted);
+      root.style.setProperty('--accent', p.accent);
+      root.style.setProperty('--accent-soft', p.accentSoft);
+      root.style.setProperty('--accent-text', p.accentText);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function showConfirm(title, desc, onYes) {
+      const ov = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      const close = () => { ov.classList.add('hidden'); ov.classList.remove('flex'); };
+      document.getElementById('modal-cancel').onclick = close;
+      document.getElementById('modal-confirm').onclick = () => { close(); onYes(); };
+    }
+
+    function addStudyMinutes(mins) {
+      state.dailyStudyMinutes += mins;
+      const dayIdx = (new Date().getDay() + 6) % 7; // Lun=0 ... Dim=6
+      if (state.weeklyMinutes[dayIdx]) state.weeklyMinutes[dayIdx].min += mins;
+      saveState();
+    }
+
+    /* =====================================================================
+       4. NAVIGATION & RENDU PRINCIPAL
+       ===================================================================== */
+    const NAV = [
+      { id: 'dashboard', label: 'Accueil', icon: '🏠' },
+      { id: 'courses', label: 'Mes cours', icon: '📚' },
+      { id: 'library', label: 'Bibliothèque', icon: '🗂️' },
+      { id: 'sheets', label: 'Atelier de fiches', icon: '📝' },
+      { id: 'flashcards', label: 'Flashcards', icon: '🧠' },
+      { id: 'quiz', label: 'QCM & Examens', icon: '✅' },
+      { id: 'tutor', label: 'Professeur IA', icon: '💬' },
+      { id: 'voice', label: 'CADENCE Voice', icon: '🎙️' },
+      { id: 'planning', label: 'Planning', icon: '📅' },
+      { id: 'stats', label: 'Statistiques', icon: '📊' },
+      { id: 'settings', label: 'Paramètres', icon: '⚙️' }
+    ];
+
+    function render() {
+      applyTheme(state.onboarded ? state.theme : ui.onboardingStep.theme, state.onboarded ? state.darkMode : ui.onboardingStep.darkMode);
+      const root = document.getElementById('root');
+      if (!state.onboarded) {
+        root.innerHTML = renderOnboarding();
+        return;
+      }
+      const dueCount = state.flashcards.filter(f => f.dueDate <= getToday()).length;
+      const navLabel = NAV.find(n => n.id === ui.tab)?.label || 'Accueil';
+
+      root.innerHTML = `
+        <div class="min-h-screen flex flex-col lg:flex-row">
+          ${ui.sidebarOpen ? `<div class="fixed inset-0 bg-black/40 z-40 lg:hidden no-print" onclick="toggleSidebar(false)"></div>` : ''}
+
+          <!-- Sidebar -->
+          <aside class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 flex flex-col border-r transition-transform duration-300 no-print ${ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}"
+                 style="background: var(--surface); border-color: var(--border);">
+            <div class="p-5 border-b flex items-center justify-between" style="border-color: var(--border);">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-lg" style="background: var(--accent);">C</div>
+                <div>
+                  <div class="font-extrabold tracking-tight text-lg leading-none">CADENCE</div>
+                  <div class="text-[11px] mt-1" style="color: var(--muted);">Ton rythme. Ta progression.</div>
+                </div>
+              </div>
+              <button class="lg:hidden p-2 rounded-lg text-lg" onclick="toggleSidebar(false)" aria-label="Fermer">✕</button>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+              ${NAV.map(item => `
+                <button class="nav-btn ${ui.tab === item.id ? 'active' : ''}" onclick="setTab('${item.id}')">
+                  <span class="flex items-center gap-3"><span>${item.icon}</span><span>${item.label}</span></span>
+                  ${item.id === 'flashcards' && dueCount > 0 ? `<span class="px-2 py-0.5 text-xs rounded-full text-white font-semibold" style="background: var(--accent);">${dueCount}</span>` : ''}
+                </button>
+              `).join('')}
+            </nav>
+
+            <div class="p-4 border-t" style="border-color: var(--border);">
+              <div class="p-3 rounded-xl flex items-center gap-3" style="background: var(--surface-2);">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style="background: var(--accent);">
+                  ${esc((state.profile.firstName || 'E').charAt(0).toUpperCase())}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold truncate">${esc(state.profile.firstName || 'Étudiant')}</div>
+                  <div class="text-xs truncate" style="color: var(--muted);">${esc(state.profile.program)}</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main -->
+          <div class="flex-1 flex flex-col min-w-0">
+            <header class="sticky top-0 z-30 border-b px-4 sm:px-6 py-3 flex items-center justify-between gap-3 backdrop-blur-md no-print"
+                    style="background: var(--surface); border-color: var(--border);">
+              <div class="flex items-center gap-3 min-w-0">
+                <button class="lg:hidden btn-secondary px-3 py-2 text-sm" onclick="toggleSidebar(true)">☰</button>
+                <div class="min-w-0">
+                  <h1 class="text-base sm:text-lg font-bold truncate">${navLabel}</h1>
+                  <p class="text-xs hidden sm:block" style="color: var(--muted);">Espace personnel • Sauvegardé sur cet appareil</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button class="btn-secondary px-3 py-2 text-xs sm:text-sm" onclick="toggleDarkMode()" title="Mode clair/sombre">
+                  ${state.darkMode ? '☀️ Clair' : '🌙 Sombre'}
+                </button>
+              </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto pb-20 fade-in">
+              ${renderCurrentView()}
+            </main>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSidebar(open) { ui.sidebarOpen = open; render(); }
+    function setTab(tab) { ui.tab = tab; ui.sidebarOpen = false; render(); }
+    function toggleDarkMode() { state.darkMode = !state.darkMode; saveState(); render(); }
+
+    /* =====================================================================
+       5. ÉCRAN D'ONBOARDING VIERGE (PREMIER LANCEMENT)
+       ===================================================================== */
+    function renderOnboarding() {
+      const o = ui.onboardingStep;
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+          <div class="card max-w-2xl w-full p-6 sm:p-8 space-y-6 fade-in">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-extrabold text-2xl" style="background: var(--accent);">C</div>
+                <div>
+                  <h1 class="text-2xl font-extrabold tracking-tight">CADENCE</h1>
+                  <p class="text-xs sm:text-sm" style="color: var(--muted);">Ton rythme. Ta progression. Ta réussite.</p>
+                </div>
+              </div>
+              <button class="btn-secondary px-3 py-2 text-xs" onclick="obToggleDark()">
+                ${o.darkMode ? '☀️ Clair' : '🌙 Sombre'}
+              </button>
+            </div>
+
+            <div class="p-4 rounded-xl text-sm leading-relaxed" style="background: var(--accent-soft); color: var(--accent-text);">
+              <strong>Espace vierge & confidentiel :</strong> toutes tes données restent enregistrées uniquement dans le navigateur de cet appareil. Personne d’autre n’y a accès.
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-semibold block mb-1" style="color: var(--muted);">Ton prénom</label>
+                <input id="ob-name" class="input-field" type="text" placeholder="Ex : Camille" value="${esc(o.firstName)}" oninput="ui.onboardingStep.firstName=this.value" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold block mb-1" style="color: var(--muted);">Niveau d’études</label>
+                <input id="ob-level" class="input-field" type="text" placeholder="Ex : 1ère année, L2, M1..." value="${esc(o.level)}" oninput="ui.onboardingStep.level=this.value" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold block mb-1" style="color: var(--muted);">Formation / Filière</label>
+              <select class="input-field" onchange="ui.onboardingStep.program=this.value">
+                ${PROGRAMS.map(p => `<option value="${esc(p)}" ${o.program === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold block mb-2" style="color: var(--muted);">Choisis ton identité visuelle (modifiable à tout moment)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${Object.entries(THEMES).map(([id, th]) => `
+                  <button onclick="obSetTheme('${id}')" class="p-3.5 rounded-xl border text-left flex items-center gap-3 transition-all"
+                          style="background: ${o.theme === id ? 'var(--accent-soft)' : 'var(--surface-2)'}; border-color: ${o.theme === id ? 'var(--accent)' : 'var(--border)'};">
+                    <span class="w-5 h-5 rounded-full shrink-0" style="background: ${th.swatch};"></span>
+                    <div class="min-w-0">
+                      <div class="text-sm font-semibold truncate">${th.name}</div>
+                      <div class="text-[11px] truncate" style="color: var(--muted);">${th.desc}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+              <button class="btn-primary flex-1 py-3.5 px-5 text-sm" onclick="finishOnboarding(false)">
+                Commencer avec un espace vierge →
+              </button>
+              <button class="btn-secondary py-3.5 px-5 text-sm" onclick="finishOnboarding(true)">
+                Démarrer + charger un exemple
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function obSetTheme(id) { ui.onboardingStep.theme = id; render(); }
+    function obToggleDark() { ui.onboardingStep.darkMode = !ui.onboardingStep.darkMode; render(); }
+    function finishOnboarding(withSample) {
+      const o = ui.onboardingStep;
+      state.profile.firstName = (o.firstName || '').trim() || 'Étudiant';
+      state.profile.program = o.program;
+      state.profile.level = (o.level || '').trim() || '1ère année';
+      state.theme = o.theme;
+      state.darkMode = o.darkMode;
+      state.onboarded = true;
+      state.chatHistory = [{
+        role: 'assistant',
+        text: `Bienvenue dans CADENCE, ${state.profile.firstName} ! Je suis ton professeur IA local. Crée ta première matière dans « Mes cours » puis reviens me poser tes questions.`
+      }];
+      if (withSample) {
+        const sample = createDemoSample();
+        state.courses = sample.courses;
+        state.documents = sample.documents;
+        state.sheets = sample.sheets;
+        state.flashcards = sample.flashcards;
+        state.quizBank = sample.quizBank;
+        state.tasks = sample.tasks;
+      }
+      saveState();
+      render();
+      showToast('Ton espace CADENCE est prêt !');
+    }
+
+    /* =====================================================================
+       6. ROUTEUR DES 11 ESPACES
+       ===================================================================== */
+    function renderCurrentView() {
+      switch (ui.tab) {
+        case 'dashboard': return viewDashboard();
+        case 'courses': return viewCourses();
+        case 'library': return viewLibrary();
+        case 'sheets': return viewSheets();
+        case 'flashcards': return viewFlashcards();
+        case 'quiz': return viewQuiz();
+        case 'tutor': return viewTutor();
+        case 'voice': return viewVoice();
+        case 'planning': return viewPlanning();
+        case 'stats': return viewStats();
+        case 'settings': return viewSettings();
+        default: return viewDashboard();
+      }
+    }
+
+    /* --- 1. ACCUEIL (TABLEAU DE BORD) --- */
+    function viewDashboard() {
+      const totalCh = state.courses.reduce((s, c) => s + c.chapters.length, 0);
+      const doneCh = state.courses.reduce((s, c) => s + c.chapters.filter(x => x.studied).length, 0);
+      const progress = totalCh ? Math.round((doneCh / totalCh) * 100) : 0;
+      const dueFc = state.flashcards.filter(f => f.dueDate <= getToday()).length;
+      const pendingTasks = state.tasks.filter(t => !t.done);
+
+      return `
+        <div class="space-y-6">
+          <div class="card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4" style="background: var(--accent-soft);">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold" style="color: var(--accent-text);">Bonjour ${esc(state.profile.firstName)} 👋</h2>
+              <p class="text-sm mt-1">
+                ${state.courses.length === 0
+                  ? 'Ton espace est vierge et prêt ! Commence par ajouter ta première matière.'
+                  : `Tu as <strong>${dueFc} flashcard(s)</strong> à réviser et <strong>${pendingTasks.length} tâche(s)</strong> en attente.`}
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn-primary px-4 py-2.5 text-sm" onclick="setTab('courses')">+ Mes cours</button>
+              <button class="btn-secondary px-4 py-2.5 text-sm" onclick="setTab('flashcards')">Flashcards (${dueFc})</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="card p-4 sm:p-5">
+              <div class="text-xs font-medium" style="color: var(--muted);">Temps du jour</div>
+              <div class="text-2xl font-bold mt-2">${state.dailyStudyMinutes} min</div>
+              <div class="text-xs mt-1" style="color: var(--muted);">Objectif : ${state.profile.dailyGoalMinutes} min</div>
+            </div>
+            <div class="card p-4 sm:p-5">
+              <div class="text-xs font-medium" style="color: var(--muted);">Chapitres étudiés</div>
+              <div class="text-2xl font-bold mt-2">${doneCh} / ${totalCh}</div>
+              <div class="text-xs mt-1" style="color: var(--muted);">${state.courses.length} matière(s)</div>
+            </div>
+            <div class="card p-4 sm:p-5">
+              <div class="text-xs font-medium" style="color: var(--muted);">Progression</div>
+              <div class="text-2xl font-bold mt-2">${progress}%</div>
+              <div class="h-1.5 rounded-full mt-2 overflow-hidden" style="background: var(--surface-2);">
+                <div class="h-full rounded-full" style="width:${progress}%; background: var(--accent);"></div>
+              </div>
+            </div>
+            <div class="card p-4 sm:p-5">
+              <div class="text-xs font-medium" style="color: var(--muted);">Flashcards dues</div>
+              <div class="text-2xl font-bold mt-2">${dueFc}</div>
+              <div class="text-xs mt-1" style="color: var(--muted);">À réviser</div>
+            </div>
+          </div>
+
+          <div class="card p-5 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg" style="background: var(--accent-soft);">✨</div>
+            <div>
+              <h3 class="font-bold text-sm">Encouragement du Professeur IA (${esc(state.profile.pedagogyStyle)})</h3>
+              <p class="text-sm mt-1 leading-relaxed" style="color: var(--muted);">
+                ${state.courses.length === 0
+                  ? `Bienvenue ${esc(state.profile.firstName)} ! Dès que tu ajoutes une matière et un chapitre, je t’aide à organiser tes fiches, flashcards et QCM.`
+                  : `Beau travail ${esc(state.profile.firstName)} ! Continue à avancer régulièrement par petites sessions Pomodoro pour ancrer tes connaissances durablement.`}
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold">Tâches en attente</h3>
+                <button class="text-xs font-semibold" style="color: var(--accent);" onclick="setTab('planning')">Ouvrir le planning →</button>
+              </div>
+              ${pendingTasks.length === 0
+                ? `<p class="text-sm" style="color: var(--muted);">Aucune tâche en attente. Ajoutes-en dans le Planning.</p>`
+                : pendingTasks.slice(0, 5).map(t => `
+                  <div class="surface-2 p-3 rounded-xl flex items-center gap-3 text-sm cursor-pointer" onclick="toggleTask('${t.id}')">
+                    <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0" style="border-color: var(--muted);"></span>
+                    <span class="flex-1 truncate">${esc(t.title)}</span>
+                    <span class="text-xs" style="color: var(--muted);">${esc(t.day)}</span>
+                  </div>
+                `).join('')}
+            </div>
+
+            <div class="card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold">Matières à réviser</h3>
+                <button class="text-xs font-semibold" style="color: var(--accent);" onclick="setTab('courses')">Gérer →</button>
+              </div>
+              ${state.courses.length === 0
+                ? `<p class="text-sm" style="color: var(--muted);">Aucune matière créée pour le moment.</p>`
+                : state.courses.map(c => {
+                  const d = c.chapters.filter(x => x.studied).length;
+                  const pct = c.chapters.length ? Math.round((d / c.chapters.length) * 100) : 0;
+                  return `
+                    <div class="space-y-1">
+                      <div class="flex justify-between text-sm"><span class="font-medium">${esc(c.name)}</span><span style="color: var(--muted);">${pct}%</span></div>
+                      <div class="h-2 rounded-full overflow-hidden" style="background: var(--surface-2);">
+                        <div class="h-full rounded-full" style="width:${pct}%; background:${c.color || 'var(--accent)'};"></div>
+                      </div>
+                    </div>`;
+                }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- 2. MES COURS --- */
+    function viewCourses() {
+      const selected = state.courses.find(c => c.id === ui.selectedCourseId) || state.courses[0];
+      if (selected && !ui.selectedCourseId) ui.selectedCourseId = selected.id;
+
+      return `
+        <div class="space-y-5">
+          <div class="card p-4 flex flex-col sm:flex-row gap-3">
+            <input id="new-course-name" class="input-field flex-1" placeholder="Nom de la matière (ex : Anatomie, Droit civil...)" />
+            <input id="new-course-year" class="input-field sm:w-36" value="2026-2027" placeholder="Année" />
+            <button class="btn-primary px-5 py-2.5 text-sm shrink-0" onclick="addCourse()">+ Ajouter</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="space-y-2.5">
+              ${state.courses.length === 0
+                ? `<div class="card p-6 text-center text-sm" style="color: var(--muted);">Crée ta première matière ci-dessus pour commencer.</div>`
+                : state.courses.map(c => `
+                  <button onclick="selectCourse('${c.id}')" class="card w-full p-4 text-left transition-all"
+                          style="border-color: ${selected?.id === c.id ? 'var(--accent)' : 'var(--border)'}; background: ${selected?.id === c.id ? 'var(--accent-soft)' : 'var(--surface)'};">
+                    <div class="font-bold text-sm truncate">${esc(c.name)}</div>
+                    <div class="text-xs mt-1" style="color: var(--muted);">${esc(c.year)} • ${c.chapters.length} chapitre(s)</div>
+                  </button>
+                `).join('')}
+            </div>
+
+            <div class="lg:col-span-2 card p-5 space-y-4">
+              ${selected ? `
+                <div class="flex items-start justify-between gap-3 pb-3 border-b" style="border-color: var(--border);">
+                  <div>
+                    <div class="text-xs" style="color: var(--muted);">${esc(selected.year)} → Matière</div>
+                    <h2 class="text-xl font-bold mt-0.5">${esc(selected.name)}</h2>
+                  </div>
+                  <button class="btn-secondary px-3 py-2 text-xs" style="color: var(--danger);" onclick="deleteCourse('${selected.id}')">Supprimer</button>
+                </div>
+
+                <div class="flex gap-2">
+                  <input id="new-ch-title" class="input-field flex-1" placeholder="Nouveau chapitre..." />
+                  <button class="btn-primary px-4 py-2 text-sm" onclick="addChapter('${selected.id}')">Ajouter</button>
+                </div>
+
+                <div class="space-y-3">
+                  ${selected.chapters.length === 0
+                    ? `<p class="text-sm" style="color: var(--muted);">Aucun chapitre dans cette matière.</p>`
+                    : selected.chapters.map(ch => `
+                      <div class="surface-2 rounded-xl p-4 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                            <input type="checkbox" ${ch.studied ? 'checked' : ''} onchange="toggleChapterStudied('${selected.id}','${ch.id}')" />
+                            <span class="font-semibold text-sm truncate ${ch.studied ? 'line-through opacity-70' : ''}">${esc(ch.title)}</span>
+                          </label>
+                          <button class="text-xs" style="color: var(--danger);" onclick="deleteChapter('${selected.id}','${ch.id}')">Supprimer</button>
+                        </div>
+                        <textarea rows="3" class="input-field text-xs" placeholder="Tes notes personnelles sur ce chapitre..."
+                                  onchange="updateChapterNotes('${selected.id}','${ch.id}', this.value)">${esc(ch.notes)}</textarea>
+                      </div>
+                    `).join('')}
+                </div>
+              ` : `<div class="py-12 text-center text-sm" style="color: var(--muted);">Sélectionne une matière pour gérer ses chapitres.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addCourse() {
+      const name = (document.getElementById('new-course-name')?.value || '').trim();
+      const year = (document.getElementById('new-course-year')?.value || '2026-2027').trim();
+      if (!name) return;
+      const colors = ['#6366f1', '#10b981', '#f59e0b', '#06b6d4', '#ec4899'];
+      const c = { id: 'c-' + Date.now(), name, year, color: colors[state.courses.length % colors.length], chapters: [] };
+      state.courses.push(c);
+      ui.selectedCourseId = c.id;
+      saveState(); render(); showToast('Matière ajoutée');
+    }
+    function selectCourse(id) { ui.selectedCourseId = id; render(); }
+    function deleteCourse(id) {
+      showConfirm('Supprimer cette matière ?', 'Ses chapitres seront également supprimés.', () => {
+        state.courses = state.courses.filter(c => c.id !== id);
+        if (ui.selectedCourseId === id) ui.selectedCourseId = null;
+        saveState(); render(); showToast('Matière supprimée');
+      });
+    }
+    function addChapter(cid) {
+      const title = (document.getElementById('new-ch-title')?.value || '').trim();
+      if (!title) return;
+      const c = state.courses.find(x => x.id === cid);
+      if (c) { c.chapters.push({ id: 'ch-' + Date.now(), title, studied: false, notes: '' }); saveState(); render(); showToast('Chapitre ajouté'); }
+    }
+    function toggleChapterStudied(cid, chid) {
+      const ch = state.courses.find(c => c.id === cid)?.chapters.find(x => x.id === chid);
+      if (ch) { ch.studied = !ch.studied; saveState(); render(); }
+    }
+    function updateChapterNotes(cid, chid, val) {
+      const ch = state.courses.find(c => c.id === cid)?.chapters.find(x => x.id === chid);
+      if (ch) { ch.notes = val; saveState(); }
+    }
+    function deleteChapter(cid, chid) {
+      const c = state.courses.find(x => x.id === cid);
+      if (c) { c.chapters = c.chapters.filter(x => x.id !== chid); saveState(); render(); }
+    }
+
+    /* --- 3. BIBLIOTHÈQUE --- */
+    function viewLibrary() {
+      const q = (ui.libSearch || '').toLowerCase();
+      const docs = state.documents.filter(d => d.name.toLowerCase().includes(q) || (d.content || '').toLowerCase().includes(q));
+      return `
+        <div class="space-y-5">
+          <div class="card p-5 space-y-3">
+            <h2 class="font-bold">Ajouter une ressource ou une note</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="doc-name" class="input-field" placeholder="Nom du document" />
+              <select id="doc-type" class="input-field">
+                <option>Note</option><option>PDF</option><option>DOCX</option><option>Image</option>
+              </select>
+              <select id="doc-course" class="input-field">
+                <option value="">Sans matière</option>
+                ${state.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <textarea id="doc-content" rows="2" class="input-field" placeholder="Contenu texte, résumé ou lien vers le document..."></textarea>
+            <button class="btn-primary px-5 py-2.5 text-sm" onclick="addDoc()">Enregistrer la ressource</button>
+          </div>
+
+          <input class="input-field max-w-md" placeholder="Rechercher dans la bibliothèque..." value="${esc(ui.libSearch || '')}" oninput="ui.libSearch=this.value; render();" />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${docs.length === 0
+              ? `<div class="card p-6 md:col-span-2 text-center text-sm" style="color: var(--muted);">Aucune ressource dans ta bibliothèque.</div>`
+              : docs.map(d => {
+                const c = state.courses.find(x => x.id === d.courseId);
+                return `
+                  <div class="card p-4 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-text);">${esc(d.type)}</span>
+                        <h3 class="font-bold text-sm mt-1.5">${esc(d.name)}</h3>
+                        <p class="text-xs" style="color: var(--muted);">${c ? esc(c.name) : 'Non classé'} • ${esc(d.addedAt)}</p>
+                      </div>
+                      <button class="text-xs" style="color: var(--danger);" onclick="deleteDoc('${d.id}')">Supprimer</button>
+                    </div>
+                    ${d.content ? `<p class="text-xs whitespace-pre-wrap surface-2 p-3 rounded-lg">${esc(d.content)}</p>` : ''}
+                  </div>`;
+              }).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function addDoc() {
+      const name = (document.getElementById('doc-name')?.value || '').trim();
+      if (!name) return;
+      state.documents.unshift({
+        id: 'd-' + Date.now(), name,
+        type: document.getElementById('doc-type').value,
+        courseId: document.getElementById('doc-course').value,
+        content: document.getElementById('doc-content').value.trim(),
+        addedAt: getToday()
+      });
+      saveState(); render(); showToast('Ressource ajoutée');
+    }
+    function deleteDoc(id) { state.documents = state.documents.filter(d => d.id !== id); saveState(); render(); }
+
+    /* --- 4. ATELIER DE FICHES --- */
+    function viewSheets() {
+      const active = state.sheets.find(s => s.id === ui.selectedSheetId) || state.sheets[0];
+      return `
+        <div class="space-y-5">
+          <div class="card p-5 space-y-3 no-print">
+            <h2 class="font-bold">Créer une fiche de révision</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="sh-title" class="input-field" placeholder="Titre de la fiche" />
+              <select id="sh-type" class="input-field">
+                <option>Complète</option><option>Synthétique</option><option>Express</option>
+              </select>
+              <select id="sh-course" class="input-field">
+                <option value="">Sans matière</option>
+                ${state.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <input id="sh-def" class="input-field" placeholder="Définition clé (encadré)" />
+            <textarea id="sh-content" rows="3" class="input-field" placeholder="Contenu principal / explications / points clés..."></textarea>
+            <input id="sh-mnemo" class="input-field" placeholder="Moyen mnémotechnique (optionnel)" />
+            <button class="btn-primary px-5 py-2.5 text-sm" onclick="addSheet()">Enregistrer la fiche</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 no-print">
+            ${state.sheets.map(s => `
+              <button class="${active?.id === s.id ? 'btn-primary' : 'btn-secondary'} px-4 py-2 text-xs sm:text-sm"
+                      onclick="ui.selectedSheetId='${s.id}'; render();">${esc(s.title)}</button>
+            `).join('')}
+          </div>
+
+          ${active ? `
+            <div class="card p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border);">
+                <div>
+                  <span class="text-xs font-bold uppercase" style="color: var(--accent);">Fiche ${esc(active.type)}</span>
+                  <h2 class="text-xl font-bold">${esc(active.title)}</h2>
+                </div>
+                <div class="flex gap-2 no-print">
+                  <button class="btn-secondary px-3 py-2 text-xs" onclick="exportSheetTxt('${active.id}')">Exporter .txt</button>
+                  <button class="btn-secondary px-3 py-2 text-xs" style="color: var(--danger);" onclick="deleteSheet('${active.id}')">Supprimer</button>
+                </div>
+              </div>
+              ${active.definition ? `<div class="p-4 rounded-xl" style="background: var(--accent-soft);"><div class="text-xs font-bold uppercase mb-1" style="color: var(--accent-text);">Définition</div><p class="text-sm">${esc(active.definition)}</p></div>` : ''}
+              <div class="text-sm leading-relaxed whitespace-pre-wrap">${esc(active.content)}</div>
+              ${active.mnemonic ? `<div class="surface-2 p-4 rounded-xl"><div class="text-xs font-bold uppercase mb-1" style="color: var(--warning);">Moyen mnémotechnique</div><p class="text-sm font-medium">${esc(active.mnemonic)}</p></div>` : ''}
+            </div>
+          ` : `<div class="card p-8 text-center text-sm" style="color: var(--muted);">Aucune fiche créée pour l’instant.</div>`}
+        </div>
+      `;
+    }
+    function addSheet() {
+      const title = (document.getElementById('sh-title')?.value || '').trim();
+      if (!title) return;
+      const sh = {
+        id: 's-' + Date.now(), title,
+        type: document.getElementById('sh-type').value,
+        courseId: document.getElementById('sh-course').value,
+        definition: document.getElementById('sh-def').value.trim(),
+        content: document.getElementById('sh-content').value.trim(),
+        mnemonic: document.getElementById('sh-mnemo').value.trim()
+      };
+      state.sheets.unshift(sh); ui.selectedSheetId = sh.id; saveState(); render(); showToast('Fiche enregistrée');
+    }
+    function deleteSheet(id) { state.sheets = state.sheets.filter(s => s.id !== id); ui.selectedSheetId = null; saveState(); render(); }
+    function exportSheetTxt(id) {
+      const s = state.sheets.find(x => x.id === id);
+      if (!s) return;
+      const txt = `${s.title} (${s.type})\n\nDÉFINITION:\n${s.definition}\n\nCONTENU:\n${s.content}\n\nMNÉMOTECHNIQUE:\n${s.mnemonic}`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+      a.download = `${s.title.replace(/\s+/g, '_')}.txt`;
+      a.click();
+    }
+
+    /* --- 5. FLASHCARDS (FSRS-INSPIRED) --- */
+    function viewFlashcards() {
+      const queue = state.flashcards.filter(f => (ui.fcCourseFilter === 'all' || f.courseId === ui.fcCourseFilter) && f.dueDate <= getToday());
+      const cur = queue[0];
+      return `
+        <div class="max-w-3xl mx-auto space-y-5">
+          <div class="card p-4 space-y-3">
+            <h3 class="font-bold text-sm">Créer une flashcard</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="fc-front" class="input-field" placeholder="Question (Recto)" />
+              <input id="fc-back" class="input-field" placeholder="Réponse (Verso)" />
+            </div>
+            <div class="flex gap-2">
+              <select id="fc-course" class="input-field flex-1">
+                <option value="">Toutes matières</option>
+                ${state.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+              </select>
+              <button class="btn-primary px-5 py-2 text-sm" onclick="addFlashcard()">Ajouter</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <select class="input-field max-w-xs" onchange="ui.fcCourseFilter=this.value; ui.fcFlipped=false; render();">
+              <option value="all" ${ui.fcCourseFilter === 'all' ? 'selected' : ''}>Toutes les matières</option>
+              ${state.courses.map(c => `<option value="${c.id}" ${ui.fcCourseFilter === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+            </select>
+            <span class="text-xs font-bold px-3 py-1.5 rounded-full" style="background: var(--accent-soft); color: var(--accent-text);">${queue.length} à réviser</span>
+          </div>
+
+          ${cur ? `
+            <div class="flip-perspective h-72 cursor-pointer" onclick="ui.fcFlipped=!ui.fcFlipped; render();">
+              <div class="flip-inner ${ui.fcFlipped ? 'flipped' : ''}">
+                <div class="flip-face card">
+                  <div class="text-xs font-bold uppercase tracking-widest mb-3" style="color: var(--accent);">Question</div>
+                  <p class="text-lg font-semibold">${esc(cur.front)}</p>
+                  <span class="text-xs mt-6" style="color: var(--muted);">Touche pour retourner</span>
+                </div>
+                <div class="flip-face flip-back">
+                  <div class="text-xs font-bold uppercase tracking-widest mb-3" style="color: var(--accent-text);">Réponse</div>
+                  <p class="text-lg font-semibold">${esc(cur.back)}</p>
+                </div>
+              </div>
+            </div>
+            ${ui.fcFlipped ? `
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <button class="p-3 rounded-xl text-white text-xs sm:text-sm font-semibold" style="background: var(--danger);" onclick="rateFC('${cur.id}','again')">Encore difficile</button>
+                <button class="p-3 rounded-xl text-white text-xs sm:text-sm font-semibold" style="background: var(--warning);" onclick="rateFC('${cur.id}','hard')">Difficile</button>
+                <button class="p-3 rounded-xl text-white text-xs sm:text-sm font-semibold" style="background: var(--accent);" onclick="rateFC('${cur.id}','good')">Correct</button>
+                <button class="p-3 rounded-xl text-white text-xs sm:text-sm font-semibold" style="background: var(--success);" onclick="rateFC('${cur.id}','easy')">Facile</button>
+              </div>
+            ` : ''}
+          ` : `<div class="card p-10 text-center text-sm" style="color: var(--muted);">🎉 Aucune flashcard due pour le moment. Crée-en une ou reviens demain !</div>`}
+        </div>
+      `;
+    }
+    function addFlashcard() {
+      const front = (document.getElementById('fc-front')?.value || '').trim();
+      const back = (document.getElementById('fc-back')?.value || '').trim();
+      if (!front || !back) return;
+      state.flashcards.unshift({
+        id: 'fc-' + Date.now(), courseId: document.getElementById('fc-course').value,
+        front, back, interval: 0, ease: 2.5, reps: 0, dueDate: getToday(), difficulty: 'normal'
+      });
+      saveState(); render(); showToast('Flashcard ajoutée');
+    }
+    function rateFC(id, rating) {
+      const fc = state.flashcards.find(f => f.id === id);
+      if (!fc) return;
+      if (rating === 'again') { fc.interval = 0; fc.reps = 0; fc.difficulty = 'hard'; }
+      else if (rating === 'hard') { fc.interval = Math.max(1, Math.round((fc.interval || 1) * 1.2)); fc.reps++; fc.difficulty = 'hard'; }
+      else if (rating === 'good') { fc.interval = fc.reps === 0 ? 1 : fc.reps === 1 ? 3 : Math.round(fc.interval * fc.ease); fc.reps++; fc.difficulty = 'normal'; }
+      else { fc.interval = fc.reps === 0 ? 4 : Math.round((fc.interval || 2) * fc.ease * 1.3); fc.reps++; fc.ease += 0.15; fc.difficulty = 'easy'; }
+      fc.dueDate = getFutureDate(fc.interval);
+      ui.fcFlipped = false;
+      addStudyMinutes(1);
+      saveState(); render();
+    }
+
+    /* --- 6. QCM & EXAMENS --- */
+    function viewQuiz() {
+      if (ui.quizPhase === 'running') {
+        const q = ui.quizQuestions[ui.quizIdx];
+        const sel = ui.quizAnswers[q.id] || [];
+        return `
+          <div class="max-w-3xl mx-auto space-y-5">
+            <div class="flex justify-between items-center text-sm font-semibold">
+              <span>Question ${ui.quizIdx + 1} / ${ui.quizQuestions.length}</span>
+              <span class="surface-2 px-3 py-1 rounded-xl font-mono">⏱ ${formatMMSS(ui.quizSec)}</span>
+            </div>
+            <div class="card p-6 space-y-4">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background: var(--accent-soft); color: var(--accent-text);">${q.type}</span>
+              <h3 class="text-lg font-bold">${esc(q.question)}</h3>
+              <div class="space-y-2">
+                ${q.options.map((opt, idx) => `
+                  <button onclick="toggleQuizOpt('${q.id}',${idx},'${q.type}')" class="w-full p-3.5 rounded-xl border text-left text-sm font-medium flex items-center gap-3"
+                          style="border-color: ${sel.includes(idx) ? 'var(--accent)' : 'var(--border)'}; background: ${sel.includes(idx) ? 'var(--accent-soft)' : 'var(--surface-2)'};">
+                    <span class="font-bold">${String.fromCharCode(65 + idx)}.</span><span>${esc(opt)}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="flex justify-end pt-2">
+                ${ui.quizIdx < ui.quizQuestions.length - 1
+                  ? `<button class="btn-primary px-5 py-2.5 text-sm" onclick="ui.quizIdx++; render();">Suivante →</button>`
+                  : `<button class="btn-primary px-5 py-2.5 text-sm" style="background: var(--success);" onclick="finishQuiz()">Terminer & noter</button>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (ui.quizPhase === 'result') {
+        const score = calcQuizScore();
+        return `
+          <div class="max-w-3xl mx-auto space-y-5">
+            <div class="card p-8 text-center space-y-2">
+              <div class="text-xs uppercase font-bold" style="color: var(--muted);">Note finale (${ui.quizMedScale ? 'Barème Médecine' : 'Classique'})</div>
+              <div class="text-5xl font-extrabold" style="color: var(--accent);">${score.outOf20}/20</div>
+              <div class="text-sm" style="color: var(--muted);">${score.pts} / ${ui.quizQuestions.length} pts • Temps : ${formatMMSS(ui.quizSec)}</div>
+              <button class="btn-primary mt-4 px-6 py-2.5 text-sm" onclick="ui.quizPhase='config'; render();">Retour</button>
+            </div>
+            ${ui.quizQuestions.map((q, i) => `
+              <div class="card p-4 space-y-1 text-sm">
+                <div class="font-bold">${i + 1}. ${esc(q.question)}</div>
+                <div class="text-xs" style="color: var(--success);">Bonne(s) réponse(s) : ${q.correct.map(c => esc(q.options[c])).join(' • ')}</div>
+                ${q.explanation ? `<div class="text-xs" style="color: var(--muted);">${esc(q.explanation)}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5 max-w-3xl mx-auto">
+          <div class="card p-5 space-y-4">
+            <h2 class="font-bold text-lg">Lancer un QCM / Examen</h2>
+            <div class="flex flex-wrap gap-3 items-center">
+              <select class="input-field flex-1" onchange="ui.quizCourse=this.value;">
+                <option value="all">Toutes les matières (${state.quizBank.length} questions)</option>
+                ${state.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+              </select>
+              <label class="text-sm flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" ${ui.quizMedScale ? 'checked' : ''} onchange="ui.quizMedScale=this.checked;" />
+                Barème Médecine (0→1 | 1→0,5 | 2→0,2 | 3+→0)
+              </label>
+            </div>
+            <button class="btn-primary px-6 py-2.5 text-sm" onclick="startQuiz()">Démarrer la session</button>
+          </div>
+
+          <div class="card p-5 space-y-3">
+            <h3 class="font-bold">Ajouter une question à ma banque</h3>
+            <input id="q-text" class="input-field" placeholder="Intitulé de la question" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="q-o0" class="input-field" placeholder="Option A" />
+              <input id="q-o1" class="input-field" placeholder="Option B" />
+              <input id="q-o2" class="input-field" placeholder="Option C" />
+              <input id="q-o3" class="input-field" placeholder="Option D" />
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <select id="q-correct" class="input-field sm:w-40">
+                <option value="0">Bonne : A</option><option value="1">Bonne : B</option><option value="2">Bonne : C</option><option value="3">Bonne : D</option>
+              </select>
+              <select id="q-course" class="input-field flex-1">
+                <option value="">Sans matière</option>
+                ${state.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+              </select>
+              <button class="btn-primary px-4 py-2.5 text-sm" onclick="addQuestion()">Ajouter</button>
+            </div>
+          </div>
+
+          ${state.quizHistory.length > 0 ? `
+            <div class="card p-5 space-y-2">
+              <h3 class="font-bold">Derniers résultats</h3>
+              ${state.quizHistory.slice(0, 5).map(h => `
+                <div class="surface-2 p-3 rounded-xl flex justify-between text-sm">
+                  <span>${esc(h.date)} • ${h.medScale ? 'Barème Médecine' : 'Classique'}</span>
+                  <span class="font-bold" style="color: var(--accent);">${h.score}/20</span>
+                </div>
+              `).join('')}
+            </div>` : ''}
+        </div>
+      `;
+    }
+
+    function addQuestion() {
+      const q = (document.getElementById('q-text')?.value || '').trim();
+      const opts = [0,1,2,3].map(i => (document.getElementById('q-o' + i)?.value || '').trim()).filter(Boolean);
+      if (!q || opts.length < 2) { showToast('Saisis la question et au moins 2 options'); return; }
+      state.quizBank.push({
+        id: 'q-' + Date.now(), courseId: document.getElementById('q-course').value,
+        type: 'QCU', question: q, options: opts, correct: [Number(document.getElementById('q-correct').value) || 0], explanation: ''
+      });
+      saveState(); render(); showToast('Question ajoutée');
+    }
+    function startQuiz() {
+      const pool = ui.quizCourse === 'all' ? [...state.quizBank] : state.quizBank.filter(q => q.courseId === ui.quizCourse);
+      if (!pool.length) { showToast('Ajoute d’abord une question ci-dessous'); return; }
+      ui.quizQuestions = pool; ui.quizIdx = 0; ui.quizAnswers = {}; ui.quizSec = 0; ui.quizPhase = 'running';
+      clearInterval(ui.quizTimerId);
+      ui.quizTimerId = setInterval(() => { ui.quizSec++; if (ui.tab === 'quiz' && ui.quizPhase === 'running') render(); }, 1000);
+      render();
+    }
+    function toggleQuizOpt(qid, idx, type) {
+      const cur = ui.quizAnswers[qid] || [];
+      if (type === 'QCU') ui.quizAnswers[qid] = [idx];
+      else ui.quizAnswers[qid] = cur.includes(idx) ? cur.filter(x => x !== idx) : [...cur, idx];
+      render();
+    }
+    function calcQuizScore() {
+      let pts = 0;
+      ui.quizQuestions.forEach(q => {
+        const sel = ui.quizAnswers[q.id] || [];
+        let mistakes = 0;
+        q.options.forEach((_, idx) => { if (sel.includes(idx) !== q.correct.includes(idx)) mistakes++; });
+        if (ui.quizMedScale) pts += mistakes === 0 ? 1 : mistakes === 1 ? 0.5 : mistakes === 2 ? 0.2 : 0;
+        else if (mistakes === 0) pts += 1;
+      });
+      return { pts: Math.round(pts * 10) / 10, outOf20: Math.round((pts / ui.quizQuestions.length) * 20 * 10) / 10 };
+    }
+    function finishQuiz() {
+      clearInterval(ui.quizTimerId);
+      const s = calcQuizScore();
+      state.quizHistory.unshift({ date: getToday(), score: s.outOf20, medScale: ui.quizMedScale });
+      addStudyMinutes(Math.max(1, Math.round(ui.quizSec / 60)));
+      ui.quizPhase = 'result';
+      saveState(); render();
+    }
+
+    /* --- 7. PROFESSEUR IA --- */
+    function viewTutor() {
+      return `
+        <div class="max-w-4xl mx-auto flex flex-col h-[calc(100vh-150px)] min-h-[480px] gap-4">
+          <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs" style="color: var(--muted);">Mode démonstration local (basé sur tes matières)</span>
+            <select class="input-field sm:w-48" onchange="ui.tutorPersonality=this.value; state.profile.pedagogyStyle=this.value; saveState();">
+              ${PERSONALITIES.map(p => `<option ${ui.tutorPersonality === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </div>
+          <div class="card flex-1 overflow-y-auto p-4 space-y-3">
+            ${state.chatHistory.map(m => `
+              <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[85%] px-4 py-3 rounded-2xl text-sm leading-relaxed"
+                     style="background: ${m.role === 'user' ? 'var(--accent)' : 'var(--surface-2)'}; color: ${m.role === 'user' ? '#fff' : 'var(--text)'};">
+                  ${esc(m.text)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex gap-2">
+            <input id="tutor-in" class="input-field flex-1" placeholder="Pose une question ou tape « Interroge-moi »..." onkeydown="if(event.key==='Enter') sendTutor();" />
+            <button class="btn-primary px-5 py-2.5 text-sm" onclick="sendTutor()">Envoyer</button>
+          </div>
+        </div>
+      `;
+    }
+    function sendTutor() {
+      const inp = document.getElementById('tutor-in');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+      const firstCourse = state.courses[0]?.name || 'ta matière principale';
+      const reply = `[Mode ${ui.tutorPersonality}] Concernant « ${txt} » : commence par reformuler l’idée essentielle de ${firstCourse} avec tes propres mots, puis crée une flashcard pour tester ta mémoire demain !`;
+      state.chatHistory.push({ role: 'user', text: txt }, { role: 'assistant', text: reply });
+      saveState(); render();
+    }
+
+    /* --- 8. CADENCE VOICE --- */
+    function viewVoice() {
+      return `
+        <div class="max-w-xl mx-auto">
+          <div class="card p-8 text-center space-y-5">
+            <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-3xl text-white" style="background: var(--accent);">🎙️</div>
+            <h2 class="text-xl font-bold">CADENCE Voice</h2>
+            <p class="text-sm" style="color: var(--muted);">Utilise la synthèse et la reconnaissance vocale de ton navigateur (compatible Safari iPad).</p>
+            <div class="surface-2 p-4 rounded-xl text-sm">${esc(ui.voiceStatus)}</div>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button class="btn-primary px-5 py-3 text-sm" onclick="voiceAsk()">🔊 Interroge-moi</button>
+              <button class="btn-secondary px-5 py-3 text-sm" onclick="voiceListen()">🎤 Répondre au micro</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function voiceAsk() {
+      const c = state.courses[0];
+      const msg = c && c.chapters.length
+        ? `Explique-moi à voix haute les points clés du chapitre : ${c.chapters[0].title}.`
+        : 'Explique-moi à voix haute la notion que tu viens de réviser aujourd’hui.';
+      ui.voiceStatus = msg; render();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(msg); u.lang = 'fr-FR';
+        window.speechSynthesis.speak(u);
+      } else showToast('Synthèse vocale non supportée sur ce navigateur');
+    }
+    function voiceListen() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('Reconnaissance vocale indisponible sur ce navigateur'); return; }
+      const r = new SR(); r.lang = 'fr-FR';
+      r.onresult = (e) => {
+        ui.voiceStatus = `Tu as dit : « ${e.results[0][0].transcript} ». Excellent réflexe de réviser à l’oral !`;
+        render();
+      };
+      r.onerror = () => showToast('Micro bloqué ou indisponible');
+      r.start();
+    }
+
+    /* --- 9. PLANNING & POMODORO --- */
+    function viewPlanning() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="card p-6 text-center space-y-4 h-fit">
+            <h3 class="font-bold">Minuteur Pomodoro</h3>
+            <div class="text-xs font-bold uppercase" style="color: var(--accent);">${ui.pomMode === 'work' ? 'Concentration (25 min)' : 'Pause (5 min)'}</div>
+            <div class="text-5xl font-mono font-bold">${formatMMSS(ui.pomSec)}</div>
+            <div class="flex justify-center gap-2">
+              <button class="btn-primary px-5 py-2.5 text-sm" onclick="togglePom()">${ui.pomRunning ? 'Pause' : 'Démarrer'}</button>
+              <button class="btn-secondary px-4 py-2.5 text-sm" onclick="resetPom()">Reset</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 card p-5 space-y-4">
+            <h3 class="font-bold">Tâches, devoirs & examens</h3>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="task-title" class="input-field flex-1" placeholder="Nouvelle tâche ou révision..." />
+              <select id="task-day" class="input-field sm:w-36">
+                <option>Aujourd’hui</option><option>Demain</option><option>Cette semaine</option>
+              </select>
+              <button class="btn-primary px-5 py-2.5 text-sm" onclick="addTask()">Ajouter</button>
+            </div>
+            <div class="space-y-2">
+              ${state.tasks.length === 0 ? `<p class="text-sm" style="color: var(--muted);">Aucune tâche planifiée.</p>` : state.tasks.map(t => `
+                <div class="surface-2 p-3.5 rounded-xl flex items-center justify-between gap-3">
+                  <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" />
+                    <span class="text-sm truncate ${t.done ? 'line-through opacity-60' : ''}">${esc(t.title)}</span>
+                  </label>
+                  <span class="text-xs shrink-0" style="color: var(--muted);">${esc(t.day)}</span>
+                  <button class="text-xs" style="color: var(--danger);" onclick="deleteTask('${t.id}')">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function togglePom() {
+      if (ui.pomRunning) { clearInterval(ui.pomTimerId); ui.pomRunning = false; render(); return; }
+      ui.pomRunning = true;
+      ui.pomTimerId = setInterval(() => {
+        ui.pomSec--;
+        if (ui.pomSec <= 0) {
+          clearInterval(ui.pomTimerId); ui.pomRunning = false;
+          if (ui.pomMode === 'work') { addStudyMinutes(25); ui.pomMode = 'break'; ui.pomSec = 5 * 60; showToast('Pomodoro terminé ! +25 min ajoutées'); }
+          else { ui.pomMode = 'work'; ui.pomSec = 25 * 60; showToast('Pause terminée !'); }
+        }
+        if (ui.tab === 'planning') render();
+      }, 1000);
+      render();
+    }
+    function resetPom() { clearInterval(ui.pomTimerId); ui.pomRunning = false; ui.pomSec = ui.pomMode === 'work' ? 25 * 60 : 5 * 60; render(); }
+    function addTask() {
+      const title = (document.getElementById('task-title')?.value || '').trim();
+      if (!title) return;
+      state.tasks.unshift({ id: 't-' + Date.now(), title, day: document.getElementById('task-day').value, done: false });
+      saveState(); render();
+    }
+    function toggleTask(id) { const t = state.tasks.find(x => x.id === id); if (t) { t.done = !t.done; saveState(); render(); } }
+    function deleteTask(id) { state.tasks = state.tasks.filter(x => x.id !== id); saveState(); render(); }
+
+    /* --- 10. STATISTIQUES --- */
+    function viewStats() {
+      const maxM = Math.max(...state.weeklyMinutes.map(d => d.min), 30);
+      const avg = state.quizHistory.length ? (state.quizHistory.reduce((s, q) => s + q.score, 0) / state.quizHistory.length).toFixed(1) : '—';
+      const mastered = state.flashcards.filter(f => f.difficulty === 'easy').length;
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="card p-5"><div class="text-xs" style="color: var(--muted);">Moyenne QCM</div><div class="text-3xl font-bold mt-1" style="color: var(--accent);">${avg === '—' ? '—' : avg + '/20'}</div></div>
+            <div class="card p-5"><div class="text-xs" style="color: var(--muted);">Flashcards maîtrisées</div><div class="text-3xl font-bold mt-1" style="color: var(--success);">${mastered} / ${state.flashcards.length}</div></div>
+            <div class="card p-5"><div class="text-xs" style="color: var(--muted);">Temps total semaine</div><div class="text-3xl font-bold mt-1" style="color: var(--warning);">${state.weeklyMinutes.reduce((s, d) => s + d.min, 0)} min</div></div>
+          </div>
+
+          <div class="card p-5">
+            <h3 class="font-bold mb-5">Temps de travail hebdomadaire</h3>
+            <div class="flex items-end justify-between gap-2 h-44">
+              ${state.weeklyMinutes.map(d => `
+                <div class="flex-1 flex flex-col items-center justify-end h-full gap-1.5">
+                  <span class="text-[11px]" style="color: var(--muted);">${d.min}m</span>
+                  <div class="w-full max-w-[40px] rounded-t-xl" style="height:${Math.max(4, Math.round((d.min / maxM) * 100))}%; background: var(--accent);"></div>
+                  <span class="text-xs font-semibold">${d.day}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- 11. PARAMÈTRES & PROFIL --- */
+    function viewSettings() {
+      return `
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div class="card p-6 space-y-4">
+            <h3 class="font-bold text-lg">Mon profil étudiant</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="text-xs" style="color: var(--muted);">Prénom</label><input class="input-field mt-1" value="${esc(state.profile.firstName)}" onchange="state.profile.firstName=this.value; saveState(); render();" /></div>
+              <div><label class="text-xs" style="color: var(--muted);">Niveau</label><input class="input-field mt-1" value="${esc(state.profile.level)}" onchange="state.profile.level=this.value; saveState();" /></div>
+              <div class="sm:col-span-2"><label class="text-xs" style="color: var(--muted);">Formation</label>
+                <select class="input-field mt-1" onchange="state.profile.program=this.value; saveState(); render();">
+                  ${PROGRAMS.map(p => `<option ${state.profile.program === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-6 space-y-4">
+            <h3 class="font-bold text-lg">Identité visuelle</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${Object.entries(THEMES).map(([id, th]) => `
+                <button onclick="state.theme='${id}'; saveState(); render();" class="p-3.5 rounded-xl border text-left flex items-center gap-3"
+                        style="background: ${state.theme === id ? 'var(--accent-soft)' : 'var(--surface-2)'}; border-color: ${state.theme === id ? 'var(--accent)' : 'var(--border)'};">
+                  <span class="w-5 h-5 rounded-full shrink-0" style="background: ${th.swatch};"></span>
+                  <div><div class="text-sm font-semibold">${th.name}</div><div class="text-[11px]" style="color: var(--muted);">${th.desc}</div></div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card p-6 space-y-4">
+            <h3 class="font-bold text-lg">Mes données (stockées sur cet appareil)</h3>
+            <div class="flex flex-wrap gap-3">
+              <button class="btn-primary px-4 py-2.5 text-sm" onclick="exportAllJSON()">Sauvegarder en JSON</button>
+              <button class="btn-secondary px-4 py-2.5 text-sm" onclick="loadSampleIntoSpace()">Charger un exemple de cours</button>
+              <button class="btn-secondary px-4 py-2.5 text-sm" style="color: var(--danger);" onclick="resetSpace()">Réinitialiser mon espace (repartir à zéro)</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportAllJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `cadence_sauvegarde_${getToday()}.json`;
+      a.click();
+      showToast('Sauvegarde JSON téléchargée');
+    }
+
+    function loadSampleIntoSpace() {
+      const s = createDemoSample();
+      state.courses.push(...s.courses);
+      state.documents.push(...s.documents);
+      state.sheets.push(...s.sheets);
+      state.flashcards.push(...s.flashcards);
+      state.quizBank.push(...s.quizBank);
+      state.tasks.push(...s.tasks);
+      saveState(); render(); showToast('Exemple de cours chargé !');
+    }
+
+    function resetSpace() {
+      showConfirm('Réinitialiser ton espace ?', 'Toutes tes données sur cet appareil seront effacées pour repartir sur un espace vierge.', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = createEmptyState();
+        ui.tab = 'dashboard';
+        render();
+        showToast('Espace réinitialisé à zéro');
+      });
+    }
+
+    // Lancement initial
+    render();
+  </script>
+</body>
+</html>
