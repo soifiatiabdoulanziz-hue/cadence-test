@@ -1,0 +1,11 @@
+{
+  "name": "CADENCE — Mon espace, mes études, ma progression",
+  "short_name": "CADENCE",
+  "description": "Ton espace personnel pour apprendre et progresser à ton rythme.",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f7",
+  "theme_color": "#792342",
+  "icons": []
+}
